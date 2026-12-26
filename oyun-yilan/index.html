@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yılan Oyunu</title>
+<style>
+  body { font-family: system-ui, sans-serif; text-align: center; background: #111; color: #eee; }
+  canvas { background: #222; max-width: 95vw; }
+</style>
+</head>
+<body>
+<h1>Yılan</h1>
+<p>Skor: <b id="skor">0</b> — Yön tuşlarıyla oyna</p>
+<canvas id="alan" width="400" height="400"></canvas>
+<script>
+const ctx = document.getElementById("alan").getContext("2d");
+const skorYazisi = document.getElementById("skor");
+const N = 20;
+const YONLER = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+let yilan, yon, siradaki, yem;
+
+function baslat() {
+  yilan = [{ x: 10, y: 10 }];
+  yon = siradaki = [1, 0];
+  skorYazisi.textContent = 0;
+  yemKoy();
+}
+function yemKoy() {
+  do {
+    yem = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
+  } while (yilan.some(p => p.x === yem.x && p.y === yem.y));
+}
+addEventListener("keydown", (e) => {
+  const y = YONLER[e.key];
+  if (!y) return;
+  e.preventDefault();
+  if (y[0] !== -yon[0] || y[1] !== -yon[1]) siradaki = y;
+});
+function adim() {
+  yon = siradaki;
+  const bas = { x: yilan[0].x + yon[0], y: yilan[0].y + yon[1] };
+  const yedi = bas.x === yem.x && bas.y === yem.y;
+  if (!yedi) yilan.pop();
+  if (bas.x < 0 || bas.y < 0 || bas.x >= N || bas.y >= N ||
+      yilan.some(p => p.x === bas.x && p.y === bas.y)) return baslat();
+  yilan.unshift(bas);
+  if (yedi) { skorYazisi.textContent = yilan.length - 1; yemKoy(); }
+  ctx.clearRect(0, 0, 400, 400);
+  ctx.fillStyle = "#e44";
+  ctx.fillRect(yem.x * N, yem.y * N, N - 2, N - 2);
+  ctx.fillStyle = "#4c4";
+  yilan.forEach(p => ctx.fillRect(p.x * N, p.y * N, N - 2, N - 2));
+}
+baslat();
+setInterval(adim, 120);
+</script>
+</body>
+</html>

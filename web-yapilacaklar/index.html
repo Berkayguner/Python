@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yapılacaklar</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 8px; }
+  li { display: flex; justify-content: space-between; margin: 8px 0; cursor: pointer; }
+  .bitti span { text-decoration: line-through; opacity: .5; }
+</style>
+</head>
+<body>
+<h1>Yapılacaklar</h1>
+<form id="form">
+  <input id="girdi" placeholder="Yeni görev" required>
+  <button>Ekle</button>
+</form>
+<ul id="liste"></ul>
+<script>
+const liste = document.getElementById("liste");
+const girdi = document.getElementById("girdi");
+let gorevler = JSON.parse(localStorage.getItem("gorevler") || "[]");
+
+function ciz() {
+  liste.replaceChildren(...gorevler.map((g, i) => {
+    const li = document.createElement("li");
+    const metin = document.createElement("span");
+    const sil = document.createElement("button");
+    metin.textContent = g.metin;
+    sil.textContent = "Sil";
+    li.className = g.bitti ? "bitti" : "";
+    li.onclick = () => { g.bitti = !g.bitti; kaydet(); };
+    sil.onclick = (e) => { e.stopPropagation(); gorevler.splice(i, 1); kaydet(); };
+    li.append(metin, sil);
+    return li;
+  }));
+}
+function kaydet() {
+  localStorage.setItem("gorevler", JSON.stringify(gorevler));
+  ciz();
+}
+document.getElementById("form").onsubmit = (e) => {
+  e.preventDefault();
+  const metin = girdi.value.trim();
+  if (metin) gorevler.push({ metin, bitti: false });
+  girdi.value = "";
+  kaydet();
+};
+ciz();
+</script>
+</body>
+</html>
